@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>劳务费代扣增值税计算器｜附加税费+劳务报酬个税 到手金额反算</title>
+<meta name="description" content="2026年11月1日起，境内单位向自然人支付研发、软件、设计、咨询、广播影视节目制作、文化、教育七类服务费，须代扣代缴增值税，并同步计算附加税费与劳务报酬个人所得税预扣。本计算器可判断是否达到1000元起征点，正算到手金额、按到手价反算应发金额，并提供七类服务判定清单与申报指引。打开即算、无需注册。">
+<meta name="keywords" content="劳务费代扣增值税计算器,劳务报酬增值税计算器,劳务费代扣代缴,专家讲课费增值税,评审费增值税,到手金额反算,自然人增值税扣缴,28号公告">
+<meta property="og:title" content="劳务费代扣增值税计算器">
+<meta property="og:description" content="单位付劳务费代扣增值税，附加税费与劳务报酬个税同步算清到手金额。">
+<meta property="og:type" content="website">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"劳务费代扣增值税计算器","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"境内单位向自然人支付七类服务费时，代扣增值税、附加税费与个人所得税预扣测算，支持到手金额反算。"}
+</script>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f7fa; --surface:#ffffff; --surface2:#f8fafc; --ink:#1f2a36; --muted:#5a6b7a;
+  --line:#d7dee6; --line-dark:#c3cedb;
+  --blue:#1a4f8a; --blue-dark:#15406f; --blue-hover:#205a9c; --blue-soft:#eaf1f8;
+  --head-bg:#eef2f7;
+  --red:#b42318; --red-soft:#fdf1f0; --red-line:#e5b4b0;
+  --radius:6px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  line-height:1.6;font-size:15px;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,select,summary,input{min-height:42px;font:inherit}
+button{cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+a{color:var(--blue)}
+/* ---------- 标题栏 ---------- */
+.hero{background:var(--surface);border-top:4px solid var(--blue);border-bottom:1px solid var(--line);padding:22px 0 18px}
+.hero h1{margin:0 0 8px;font-size:clamp(22px,3.6vw,28px);line-height:1.3;font-weight:700;color:var(--blue-dark)}
+.hero .sub{margin:0;max-width:880px;font-size:15px;color:#3d4c5a}
+.hero .sub strong{color:var(--ink)}
+.hero-points{display:flex;flex-wrap:wrap;gap:6px 22px;margin:14px 0 0;padding:10px 14px;list-style:none;background:var(--blue-soft);border:1px solid #cfdfef;border-radius:4px}
+.hero-points li{font-size:13.5px;color:var(--blue-dark)}
+.scenarios{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.scenarios span{font-size:14px;color:var(--muted)}
+.scenarios button{
+  background:var(--surface);color:var(--blue);border:1px solid var(--blue);
+  border-radius:4px;padding:5px 14px;font-size:14px;min-height:36px;
+}
+.scenarios button:hover,.scenarios button:focus-visible{background:var(--blue);color:#fff}
+/* ---------- 计算器 ---------- */
+.calc-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  margin:18px auto 0;padding:20px;
+}
+.calc-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:26px}
+.calc-grid>*{min-width:0}
+@media (max-width:860px){.calc-grid{grid-template-columns:minmax(0,1fr);gap:18px}.calc-card{padding:16px}}
+.field{margin-bottom:14px}
+.field>label,.field>.flabel{display:block;font-weight:600;font-size:14px;margin-bottom:6px;color:#2c3a47}
+.field .hint{font-size:12.5px;color:var(--muted);margin-top:4px}
+.seg{display:flex;background:var(--surface2);border:1px solid var(--line-dark);border-radius:4px;padding:2px;gap:2px}
+.seg button{flex:1;min-width:0;border:0;background:transparent;color:var(--muted);border-radius:3px;padding:6px 6px;font-size:14px;white-space:normal;line-height:1.4;min-height:38px}
+.seg button[aria-pressed="true"]{background:var(--blue);color:#fff;font-weight:600}
+.amount-row{display:flex;align-items:stretch;gap:0}
+.amount-row .yen{
+  display:flex;align-items:center;padding:0 4px 0 12px;font-size:18px;color:var(--muted);
+  border:1px solid var(--line-dark);border-right:0;border-radius:4px 0 0 4px;background:var(--surface2);
+}
+.amount-row input{
+  flex:1;min-width:0;border:1px solid var(--line-dark);border-left:0;border-radius:0 4px 4px 0;
+  background:var(--surface);color:var(--ink);font-size:22px;font-weight:700;padding:6px 12px 6px 2px;
+  font-variant-numeric:tabular-nums;outline:none;
+}
+.amount-row input:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+select,input[type="number"].plain{
+  width:100%;max-width:100%;min-width:0;text-overflow:ellipsis;border:1px solid var(--line-dark);border-radius:4px;background:var(--surface);
+  color:var(--ink);padding:7px 10px;font-size:14.5px;outline:none;
+}
+select:focus,input.plain:focus{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+details.adv{border:1px dashed var(--line-dark);border-radius:4px;padding:2px 12px;margin-top:2px}
+details.adv summary{cursor:pointer;font-size:14px;color:var(--muted);display:flex;align-items:center;min-height:38px}
+details.adv .field{margin:8px 0 12px}
+.privacy{font-size:12.5px;color:var(--muted);margin:12px 0 0;display:flex;gap:7px;align-items:flex-start}
+.privacy svg{flex:none;margin-top:3px}
+/* 结果 */
+.banner{border-radius:4px;padding:11px 14px;font-size:14px;margin-bottom:16px;border:1px solid var(--line);background:var(--surface2)}
+.banner strong{display:block;font-size:15px;margin-bottom:2px}
+.banner.ok{background:var(--blue-soft);border-color:#b9cfe6;color:var(--ink)}
+.banner.ok strong{color:var(--blue-dark)}
+.banner.info{background:var(--blue-soft);border-color:#b9cfe6;color:var(--ink)}
+.banner.info strong{color:var(--blue-dark)}
+.banner.warn{background:var(--red-soft);border-color:var(--red-line);color:var(--ink)}
+.banner.warn strong{color:var(--red)}
+.banner.neutral{background:var(--surface2);border-color:var(--line);color:var(--ink)}
+.big-result{text-align:left;margin-bottom:4px;padding:12px 14px;background:var(--blue-soft);border:1px solid #cfdfef;border-radius:4px}
+.big-result .cap{font-size:13.5px;color:var(--muted)}
+.big-result .num{font-size:clamp(30px,5.5vw,38px);font-weight:700;line-height:1.2;color:var(--blue-dark);font-variant-numeric:tabular-nums}
+.big-result .num small{font-size:16px;font-weight:600}
+.result-sub{font-size:14px;color:var(--muted);margin:10px 0 14px;font-variant-numeric:tabular-nums}
+/* 财务报表式表格 */
+table.detail,table.codes,table.examples{width:100%;border-collapse:collapse;font-size:14px;border:1px solid var(--line-dark)}
+table.detail th,table.detail td,
+.codes th,.codes td,
+.examples th,.examples td{padding:7px 10px;border:1px solid var(--line);vertical-align:top;text-align:left}
+table.detail thead th,.codes thead th,.examples thead th{background:var(--head-bg);color:#2c3a47;font-weight:600;font-size:13px;white-space:nowrap}
+table.detail td.amt,table.detail th.amt{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+table.detail td.proc{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+table.detail tr.total td{border-top:2px solid var(--blue);background:var(--blue-soft);font-weight:700}
+table.detail tr.sub td:first-child{padding-left:24px;color:var(--muted)}
+@media (max-width:520px){
+  table.detail td.proc{display:none}
+  table.detail th.proc-h{display:none}
+}
+.copy-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.btn-primary{
+  background:var(--blue);color:#fff;border:1px solid var(--blue);border-radius:4px;padding:8px 20px;font-size:14.5px;font-weight:600;
+}
+.btn-primary:hover{background:var(--blue-hover)}
+.copy-msg{font-size:13.5px;color:var(--blue)}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+/* ---------- 内容区 ---------- */
+section.block{margin:34px auto 0}
+section.block>h2{font-size:clamp(19px,3vw,22px);margin:0 0 10px;line-height:1.35;font-weight:700;color:var(--blue-dark);border-bottom:2px solid var(--blue);padding-bottom:7px}
+section.block>.lead{margin:0 0 16px;color:var(--muted);max-width:900px;font-size:14.5px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+@media (max-width:600px){.panel{padding:14px}}
+.seven{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.seven .cat{border:1px solid var(--line);border-radius:4px;padding:12px 14px;background:var(--surface)}
+.seven .cat h3{margin:0 0 4px;font-size:15px;color:var(--blue-dark)}
+.seven .cat p{margin:0;font-size:13.5px;color:var(--muted)}
+.seven .cat.notin{background:var(--surface2)}
+.seven .cat.notin h3{color:var(--red)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px}
+.rules .rule{border-top:2px solid var(--blue);padding:10px 2px 0}
+.rules .rule h3{margin:0 0 4px;font-size:15px;color:#2c3a47}
+.rules .rule p{margin:0;font-size:14px;color:var(--muted)}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:step}
+ol.steps li{counter-increment:step;position:relative;padding:0 0 18px 44px}
+ol.steps li:last-child{padding-bottom:4px}
+ol.steps li::before{
+  content:counter(step);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:4px;
+  background:var(--blue);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;
+}
+ol.steps h3{margin:2px 0 4px;font-size:15.5px;color:#2c3a47}
+ol.steps p{margin:0;color:var(--muted);font-size:14px}
+.codes{margin-top:8px}
+.codes td.code{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap;color:var(--blue-dark)}
+.examples td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.examples button{background:none;border:0;color:var(--blue);padding:2px 0;font-size:14px;text-align:left;min-height:32px}
+.examples button:hover{text-decoration:underline}
+@media (max-width:640px){.examples .hide-s{display:none}}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;font-weight:600;font-size:15px;padding:12px 2px;display:flex;align-items:center;list-style:none;color:#2c3a47}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";margin-left:auto;font-size:20px;color:var(--blue);padding-left:14px}
+.faq details[open] summary::after{content:"−"}
+.faq .a{padding:0 2px 16px;color:var(--muted);font-size:14.5px;max-width:900px}
+.faq .a p{margin:0 0 10px}
+footer{margin:44px 0 0;border-top:1px solid var(--line);background:var(--surface);padding:22px 0 34px;color:var(--muted);font-size:13.5px}
+footer h2{font-size:15px;color:var(--blue-dark);margin:0 0 8px}
+footer p{margin:0 0 8px;max-width:920px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  .hero{border-top:0}
+  .scenarios,.copy-row{display:none}
+  body{background:#fff}
+  .calc-card,.panel{border-color:#bbb}
+}
+</style>
+
+<link rel="canonical" href="https://laowushui.com/">
+<meta property="og:url" content="https://laowushui.com/">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "为什么以前不用扣增值税，现在要扣了？", "acceptedAnswer": {"@type": "Answer", "text": "过去自然人提供服务主要靠代开发票时自行缴纳，零星分散、申报率不高。《增值税法》及其实施条例施行后，财政部、税务总局发布《境内单位代扣代缴自然人增值税管理办法》（2026年第28号公告），自2026年11月1日起，把七类服务的扣缴义务赋予支付价款的境内单位，征管关口前移到付款环节。2026年1月1日至10月31日发生的交易仍由自然人自行申报，不追溯；11月1日起以应税交易发生时间为准适用代扣。"}}, {"@type": "Question", "name": "合同里应该约定含税价还是到手价？", "acceptedAnswer": {"@type": "Answer", "text": "务必写清楚。约定含税价的，到手金额要扣减增值税、附加和个税预扣，专家实际收到的会比合同金额少；约定税后到手价的，单位需要反算应发金额，成本会高于到手价。建议合同同时写明：价款是否含增值税、附加税费由谁承担、是否需要代开发票、同日多笔合并代扣如何处理。用本页“已知到手，反算应发”即可测算到手价对应的应发金额。"}}, {"@type": "Question", "name": "把一笔费用拆成几笔、卡在起征点以下付款，行不行？", "acceptedAnswer": {"@type": "Answer", "text": "不行。起征点按日判断：同一自然人与同一付款单位一日内多笔业务按日合并，达到不含税1,000元就按全部金额代扣，不得拆分规避。把同一天的费用拆到不同日期、或拆给不同付款单位，同样存在被认定为规避扣缴的风险。应扣未扣、未按规定申报的，主管税务机关可依照税收征收管理法处理。"}}, {"@type": "Question", "name": "个人已经自行缴税或代开了发票，单位还要扣吗？", "acceptedAnswer": {"@type": "Answer", "text": "不再重复代扣增值税及附加。自然人已缴纳税款的，扣缴义务人无需代扣，但仍要在次月15日内办理扣缴申报。实务中请对方提供代开发票或完税凭证，核对金额、服务内容与本次价款一致；个人所得税仍由单位按不含增值税收入额预扣。"}}, {"@type": "Question", "name": "附加税费为什么这么少？", "acceptedAnswer": {"@type": "Answer", "text": "附加税费以实际缴纳的增值税为计税依据，而增值税本身只有不含税销售额的1%，基数很小。城建税再享受六税两费减半（市区7%实际负担3.5%）；月销售额不超过10万元时，教育费附加和地方教育附加直接免征。例如含税3,000元讲课费，增值税29.70元，市区城建税仅1.04元，教育费附加和地方教育附加为0。"}}, {"@type": "Question", "name": "个人所得税为什么比以前略低了一点？", "acceptedAnswer": {"@type": "Answer", "text": "劳务报酬个税的收入额是不含增值税金额。以前不少单位按含税全额预扣个税；现在增值税被单独代扣后，个税基数剔除了增值税，预扣金额相应略降。例如含税3,000元，旧口径个税440.00元，新口径按不含税2,970.30元计算为434.06元。注意个税预扣不是最终税负，次年汇算清缴时多退少补。"}}, {"@type": "Question", "name": "代扣的附加税费，汇算清缴时怎么扣除？", "acceptedAnswer": {"@type": "Answer", "text": "个税预扣环节不减除附加税费。个人在次年办理综合所得汇算清缴时，可以申报扣除预扣环节未扣除的城市维护建设税、教育费附加和地方教育附加。请自然人保留单位出具的扣缴凭证或完税证明，汇算时据实填报；具体填报位置以自然人电子税务局当年系统提示为准。"}}, {"@type": "Question", "name": "评审费、讲课费到底算哪一类？翻译、短视频呢？", "acceptedAnswer": {"@type": "Answer", "text": "专家授课、培训一般归入教育服务；评审、论证、顾问一般归入咨询服务，翻译、文稿撰写通常也按咨询服务处理；短视频、节目摄制和后期制作归入广播影视节目（作品）制作服务；演员、主持人演出归入文化服务。判断看服务实质和税收分类注释，不能只看合同名称。保洁、安保、搬运、维修、运输等不在七类之内，不由单位代扣增值税。"}}]}
+</script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>劳务费代扣增值税计算器</h1>
+    <p class="sub">2026年11月新政：境内单位向自然人支付<strong>研发、软件、设计、咨询、广播影视节目制作、文化、教育</strong>七类服务费，付款时须<strong>代扣增值税</strong>——附加税费与劳务报酬个人所得税预扣同步算清，直接得出到手金额，另附起征点判断与申报指引。</p>
+    <ul class="hero-points">
+      <li>征收率3%减按1%（至2027年12月31日）</li>
+      <li>按次（日）起征点：不含税1,000元</li>
+      <li>次月1—15日申报解缴</li>
+      <li>打开即算 · 无需注册</li>
+    </ul>
+    <div class="scenarios" aria-label="常见场景快捷测算">
+      <span>常见场景：</span>
+      <button type="button" data-scenario="lecture">专家讲课费 3,000元</button>
+      <button type="button" data-scenario="review">评审费 5,000元</button>
+      <button type="button" data-scenario="design">设计费 20,200元</button>
+      <button type="button" data-scenario="reverse5000">到手5,000元反算应发</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= 计算器 ================= -->
+  <div class="calc-card" id="calculator">
+    <div class="calc-grid">
+      <form id="calc-form" autocomplete="off" aria-label="测算条件">
+        <div class="field">
+          <span class="flabel" id="dir-label">计算方向</span>
+          <div class="seg" role="group" aria-labelledby="dir-label">
+            <button type="button" id="dir-forward" aria-pressed="true">已知应发，算到手</button>
+            <button type="button" id="dir-reverse" aria-pressed="false">已知到手，反算应发</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="amount" id="amount-label">应发金额（含税价款）</label>
+          <div class="amount-row">
+            <span class="yen" aria-hidden="true">¥</span>
+            <input id="amount" type="number" inputmode="decimal" min="0" step="0.01" value="3000">
+          </div>
+          <div class="hint" id="amount-hint">合同或发放单上约定的含税金额。含税约1,010元起达到起征点。</div>
+        </div>
+
+        <div class="field" id="basis-field">
+          <span class="flabel" id="basis-label">金额口径</span>
+          <div class="seg" role="group" aria-labelledby="basis-label">
+            <button type="button" id="basis-incl" aria-pressed="true">含税金额</button>
+            <button type="button" id="basis-excl" aria-pressed="false">不含税销售额</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="service">服务类型</label>
+          <select id="service">
+            <option value="consulting" selected>咨询服务（如评审费、顾问费、专家论证、翻译文稿）</option>
+            <option value="education">教育服务（如讲课费、培训授课、辅导）</option>
+            <option value="design">设计服务（如平面、工业、室内、工程设计）</option>
+            <option value="rd">研发服务（如技术开发、课题研究、试验）</option>
+            <option value="software">软件服务（如软件开发、系统定制、软件维护）</option>
+            <option value="film">广播影视节目（作品）制作（如短视频制作、节目摄制、后期制作）</option>
+            <option value="culture">文化服务（如演出、主持、文化活动）</option>
+            <option value="other">其他劳务（不在七类之内，如保洁、维修、运输）</option>
+          </select>
+        </div>
+
+        <div class="two">
+          <div class="field">
+            <span class="flabel" id="inv-label">是否已代开发票</span>
+            <div class="seg" role="group" aria-labelledby="inv-label">
+              <button type="button" id="inv-no" aria-pressed="true">否</button>
+              <button type="button" id="inv-yes" aria-pressed="false">是，已开票缴税</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="city">城建税档位（扣缴单位所在地）</label>
+            <select id="city">
+              <option value="0.07" selected>市区 7%</option>
+              <option value="0.05">县城、镇 5%</option>
+              <option value="0.01">其他地区 1%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="flabel" id="month-label">该自然人当月销售额是否超过10万元</span>
+          <div class="seg" role="group" aria-labelledby="month-label">
+            <button type="button" id="month-no" aria-pressed="true">否（教育费附加免征）</button>
+            <button type="button" id="month-yes" aria-pressed="false">是</button>
+          </div>
+          <div class="hint">月销售额不超过10万元的，免征教育费附加和地方教育附加；超过的按减半征收。</div>
+        </div>
+
+        <div class="field">
+          <label for="prev">今日已向同一人支付金额（元，可选）</label>
+          <input id="prev" class="plain" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0（同日多笔时填写，用于合并判断起征点）">
+          <div class="hint">同一自然人、同一付款单位、同一天的多笔价款要合并判断起征点，不能拆分付款规避。</div>
+        </div>
+
+        <details class="adv">
+          <summary>高级选项：增值税征收率</summary>
+          <div class="field">
+            <label for="vat-rate">征收率（现行优惠为3%减按1%，至2027年12月31日）</label>
+            <select id="vat-rate">
+              <option value="0.01" selected>1%（减按征收，现行适用）</option>
+              <option value="0.03">3%（法定征收率，优惠到期后测算）</option>
+            </select>
+          </div>
+        </details>
+
+        <p class="privacy">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span>所有金额只在您本地浏览器中计算，不上传、不保存。结果为测算值，申报时以电子税务局系统计算为准。</span>
+        </p>
+      </form>
+
+      <div aria-live="polite">
+        <div class="banner ok" id="banner"></div>
+        <div class="big-result">
+          <div class="cap" id="big-cap">自然人实得（到手金额）</div>
+          <div class="num" id="big-num">¥2,535.20<small> 元</small></div>
+        </div>
+        <p class="result-sub" id="result-sub"></p>
+        <table class="detail" aria-label="计算明细">
+          <thead><tr><th>项目</th><th class="proc-h">计算过程</th><th class="amt">金额（元）</th></tr></thead>
+          <tbody id="detail-body"></tbody>
+        </table>
+        <p class="note" id="result-note"></p>
+        <div class="copy-row">
+          <button type="button" class="btn-primary" id="copy-btn">复制测算结果</button>
+          <span class="copy-msg" id="copy-msg" role="status"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 验收算例 ================= -->
+  <section class="block" aria-labelledby="examples-h">
+    <h2 id="examples-h">对照算例：点一下即可复算</h2>
+    <p class="lead">以下算例按现行政策口径测算，其中20,200元设计费为税务机关公开算例。点击任意一行，计算器会载入相同条件。</p>
+    <div class="panel" style="padding-top:8px;padding-bottom:8px">
+      <table class="examples">
+        <thead><tr><th>情形</th><th class="hide-s">增值税代扣</th><th class="hide-s">附加税费</th><th class="hide-s">个税预扣</th><th style="text-align:right">实得 / 实付</th></tr></thead>
+        <tbody id="examples-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= 判定清单 ================= -->
+  <section class="block" aria-labelledby="judge-h">
+    <h2 id="judge-h">要不要代扣？先对照七类服务</h2>
+    <p class="lead">不是所有劳务报酬都要由单位代扣增值税。只有境内单位向境内自然人购买下列七类服务时，付款单位才是增值税扣缴义务人。判断时看服务的税收分类实质，不能只看合同或发票上的名称；具体范围按《销售服务、无形资产、不动产注释》执行。</p>
+    <div class="seven">
+      <div class="cat"><h3>研发服务</h3><p>技术开发、课题研究、试验测试等受托研发活动。</p></div>
+      <div class="cat"><h3>软件服务</h3><p>软件开发、系统定制、小程序开发、软件测试与维护。</p></div>
+      <div class="cat"><h3>设计服务</h3><p>平面设计、工业设计、室内设计、工程设计等。</p></div>
+      <div class="cat"><h3>咨询服务</h3><p>评审费、顾问费、专家论证、策划建议；翻译、文稿撰写通常也归入此类。</p></div>
+      <div class="cat"><h3>广播影视节目（作品）制作</h3><p>短视频制作、节目摄制、后期剪辑制作等。</p></div>
+      <div class="cat"><h3>文化服务</h3><p>演员、主持人演出，文化活动组织与表演等。</p></div>
+      <div class="cat"><h3>教育服务</h3><p>专家讲课费、培训授课、辅导等教学活动。</p></div>
+      <div class="cat notin"><h3>不在七类之内</h3><p>保洁、安保、搬运、维修、运输、建筑劳务、餐饮、个人出租房屋等，不适用单位代扣增值税，仍由自然人自行申报或代开发票；单位照常预扣个人所得税。</p></div>
+    </div>
+    <div class="rules">
+      <div class="rule">
+        <h3>起征点：不含税1,000元，按日合并</h3>
+        <p>同一自然人与同一付款单位当日累计销售额（不含税）达到1,000元（含本数，含税约1,010元），付款时按全部金额代扣，不是只扣超出部分。同一天多笔要合并，不同付款单位之间不合并。</p>
+      </div>
+      <div class="rule">
+        <h3>未达起征点：不扣税，但仍要申报</h3>
+        <p>未达起征点、适用免征或个人已自行缴纳税款的，单位可以不代扣，但仍须在次月15日内办理扣缴申报。“不扣”不等于“不报”。</p>
+      </div>
+      <div class="rule">
+        <h3>已代开发票：不重复扣</h3>
+        <p>自然人已通过代开发票缴纳增值税及附加的，单位不再代扣，只预扣个人所得税，收入额按不含增值税金额计算。付款前请对方提供发票或完税凭证核对。</p>
+      </div>
+      <div class="rule">
+        <h3>个税与增值税是两道扣缴</h3>
+        <p>增值税及附加、劳务报酬个人所得税相互独立、同步代扣。个税收入额要先剔除增值税；预扣环节不减除附加税费，附加可在次年汇算清缴时申报扣除。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 申报指引 ================= -->
+  <section class="block" aria-labelledby="filing-h">
+    <h2 id="filing-h">申报做法：付款时代扣，次月15日内申报</h2>
+    <p class="lead">增值税扣缴和个人所得税预扣走两个系统、填两张表，不能混报。以下为一般流程，具体以主管税务机关和电子税务局系统提示为准。</p>
+    <div class="panel">
+      <ol class="steps">
+        <li>
+          <h3>付款时：先判定，再同步代扣三笔税</h3>
+          <p>核对服务是否属于七类、对方是否已代开发票缴税、当日累计是否达到1,000元起征点。达到起征点的，在支付价款时一并代扣增值税、附加税费和个人所得税，并保存合同、结算记录和扣缴凭证。发票可通过自然人电子税务局同步发起开具或按规定补开，已代扣税款开票时不重复缴纳。</p>
+        </li>
+        <li>
+          <h3>次月1—15日：申报增值税及附加</h3>
+          <p>解缴税款的计税期间为一个月。自发生应税交易次月1日起15日内，向主管税务机关办理扣缴申报并缴纳税款：例如11月支付的价款，12月15日前办完。在电子税务局填写《境内单位代扣代缴自然人增值税及附加税费申报表》及附列资料。未达起征点、免征或已缴税无需代扣的，也要按期申报。</p>
+        </li>
+        <li>
+          <h3>个人所得税：另走扣缴端</h3>
+          <p>劳务报酬个税预扣通过自然人电子税务局扣缴端填报《个人所得税扣缴申报表》，与增值税扣缴申报分开办理。预扣只是预缴，个人在次年3月1日至6月30日汇算清缴时多退少补。</p>
+        </li>
+        <li>
+          <h3>发生折让、中止或退回：更正原申报</h3>
+          <p>已扣缴业务发生折让、中止或者价款退回导致税额变化的，应更正扣缴当期的扣缴申报，不要在当期简单冲抵。</p>
+        </li>
+      </ol>
+      <h3 style="margin:22px 0 4px;font-size:17px">申报表减免性质代码（常用）</h3>
+      <table class="codes">
+        <thead><tr><th>减免事项</th><th>代码</th></tr></thead>
+        <tbody>
+          <tr><td>增值税征收率3%减按1%征收</td><td class="code">01011608</td></tr>
+          <tr><td>城市维护建设税减征（六税两费减半）</td><td class="code">07049901</td></tr>
+          <tr><td>月销售额≤10万元免征教育费附加</td><td class="code">61042802</td></tr>
+          <tr><td>月销售额≤10万元免征地方教育附加</td><td class="code">99042802</td></tr>
+        </tbody>
+      </table>
+      <p class="note">代码以申报系统自动带出或主管税务机关口径为准；月销售额超过10万元时，教育费附加、地方教育附加按六税两费政策减半征收，在申报表中填报相应减免。</p>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="block faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">常见问题</h2>
+    <p class="lead">财务和专家最常问的几个问题，按新政口径逐条说明。</p>
+    <div class="panel" style="padding-top:6px;padding-bottom:6px">
+      <details>
+        <summary>为什么以前不用扣增值税，现在要扣了？</summary>
+        <div class="a"><p>过去自然人提供服务主要靠代开发票时自行缴纳，零星分散、申报率不高。《增值税法》及其实施条例施行后，财政部、税务总局发布《境内单位代扣代缴自然人增值税管理办法》（2026年第28号公告），自2026年11月1日起，把七类服务的扣缴义务赋予支付价款的境内单位，征管关口前移到付款环节。2026年1月1日至10月31日发生的交易仍由自然人自行申报，不追溯；11月1日起以应税交易发生时间为准适用代扣。</p></div>
+      </details>
+      <details>
+        <summary>合同里应该约定含税价还是到手价？</summary>
+        <div class="a"><p>务必写清楚。约定含税价的，到手金额要扣减增值税、附加和个税预扣，专家实际收到的会比合同金额少；约定税后到手价的，单位需要反算应发金额，成本会高于到手价。建议合同同时写明：价款是否含增值税、附加税费由谁承担、是否需要代开发票、同日多笔合并代扣如何处理。用本页“已知到手，反算应发”即可测算到手价对应的应发金额。</p></div>
+      </details>
+      <details>
+        <summary>把一笔费用拆成几笔、卡在起征点以下付款，行不行？</summary>
+        <div class="a"><p>不行。起征点按日判断：同一自然人与同一付款单位一日内多笔业务按日合并，达到不含税1,000元就按全部金额代扣，不得拆分规避。把同一天的费用拆到不同日期、或拆给不同付款单位，同样存在被认定为规避扣缴的风险。应扣未扣、未按规定申报的，主管税务机关可依照税收征收管理法处理。</p></div>
+      </details>
+      <details>
+        <summary>个人已经自行缴税或代开了发票，单位还要扣吗？</summary>
+        <div class="a"><p>不再重复代扣增值税及附加。自然人已缴纳税款的，扣缴义务人无需代扣，但仍要在次月15日内办理扣缴申报。实务中请对方提供代开发票或完税凭证，核对金额、服务内容与本次价款一致；个人所得税仍由单位按不含增值税收入额预扣。</p></div>
+      </details>
+      <details>
+        <summary>附加税费为什么这么少？</summary>
+        <div class="a"><p>附加税费以实际缴纳的增值税为计税依据，而增值税本身只有不含税销售额的1%，基数很小。城建税再享受六税两费减半（市区7%实际负担3.5%）；月销售额不超过10万元时，教育费附加和地方教育附加直接免征。例如含税3,000元讲课费，增值税29.70元，市区城建税仅1.04元，教育费附加和地方教育附加为0。</p></div>
+      </details>
+      <details>
+        <summary>个人所得税为什么比以前略低了一点？</summary>
+        <div class="a"><p>劳务报酬个税的收入额是不含增值税金额。以前不少单位按含税全额预扣个税；现在增值税被单独代扣后，个税基数剔除了增值税，预扣金额相应略降。例如含税3,000元，旧口径个税440.00元，新口径按不含税2,970.30元计算为434.06元。注意个税预扣不是最终税负，次年汇算清缴时多退少补。</p></div>
+      </details>
+      <details>
+        <summary>代扣的附加税费，汇算清缴时怎么扣除？</summary>
+        <div class="a"><p>个税预扣环节不减除附加税费。个人在次年办理综合所得汇算清缴时，可以申报扣除预扣环节未扣除的城市维护建设税、教育费附加和地方教育附加。请自然人保留单位出具的扣缴凭证或完税证明，汇算时据实填报；具体填报位置以自然人电子税务局当年系统提示为准。</p></div>
+      </details>
+      <details>
+        <summary>评审费、讲课费到底算哪一类？翻译、短视频呢？</summary>
+        <div class="a"><p>专家授课、培训一般归入教育服务；评审、论证、顾问一般归入咨询服务，翻译、文稿撰写通常也按咨询服务处理；短视频、节目摄制和后期制作归入广播影视节目（作品）制作服务；演员、主持人演出归入文化服务。判断看服务实质和税收分类注释，不能只看合同名称。保洁、安保、搬运、维修、运输等不在七类之内，不由单位代扣增值税。</p></div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>政策依据与说明</h2>
+    <p>《中华人民共和国增值税法》及实施条例（国务院令第826号）；《境内单位代扣代缴自然人增值税管理办法》（财政部 税务总局公告2026年第28号，自2026年11月1日起施行）；《关于境内单位代扣代缴自然人增值税有关申报事项的公告》（国家税务总局公告2026年第19号）；增值税优惠政策衔接事项公告（财政部 税务总局公告2026年第10号，征收率3%减按1%、按次起征点1,000元，执行至2027年12月31日）。</p>
+    <p>本页为测算工具，不构成税务意见。服务分类、起征点合并、减免适用等以主管税务机关口径和电子税务局系统计算结果为准。数据更新日期：2026年12月26日。</p>
+  </div>
+</footer>
+
+<script>
+"use strict";
+/*CALC-BEGIN*/
+function r2(x){ return Math.round(x*100 + 1e-6)/100; }
+function toCents(x){ return Math.round(x*100 + 1e-6); }
+function fromCents(c){ return c/100; }
+function addMoney(){ var c=0; for(var i=0;i<arguments.length;i++) c+=toCents(arguments[i]); return fromCents(c); }
+
+/* 正算：已知应发含税金额，算增值税/附加/个税预扣/实得
+   opts: {grossIncl, isSeven, invoiced, cityRate, monthOver, vatRate, prevIncl} */
+function calcForward(o){
+  var gross = r2(o.grossIncl);
+  var prev  = r2(o.prevIncl || 0);
+  var rate  = o.vatRate;
+  var sales     = r2(gross/(1+rate));        /* 本次不含税销售额 */
+  var prevSales = r2(prev/(1+rate));         /* 今日已付部分不含税销售额 */
+  var combinedSales = addMoney(sales, prevSales);
+  var thresholdReached = combinedSales >= 1000;
+
+  /* 增值税代扣（本次） */
+  var vat = 0, vatTotal = 0, vatPrev = 0;
+  var vatWithheld = false;
+  if(o.isSeven && !o.invoiced && thresholdReached){
+    vatTotal = r2(combinedSales*rate);
+    vatPrev  = prevSales >= 1000 ? r2(prevSales*rate) : 0;
+    vat = fromCents(toCents(vatTotal)-toCents(vatPrev)); /* 本次补扣差额 */
+    vatWithheld = true;
+  }
+
+  /* 附加税费：应征额与减免额分别四舍五入到分再相减 */
+  function surcharge(surRate, exempt){
+    var grossAmt = r2(vat*surRate);
+    var relief = exempt ? grossAmt : r2(vat*surRate*0.5);
+    return {gross:grossAmt, relief:relief, net:fromCents(toCents(grossAmt)-toCents(relief))};
+  }
+  var city  = surcharge(o.cityRate, false);          /* 城建税：六税两费减半 */
+  var edu   = surcharge(0.03, !o.monthOver);         /* 教育费附加：月销<=10万免征 */
+  var local = surcharge(0.02, !o.monthOver);         /* 地方教育附加：月销<=10万免征 */
+  var surchargeNet = addMoney(city.net, edu.net, local.net);
+
+  /* 个人所得税预扣（劳务报酬） */
+  var income;
+  if(o.invoiced) income = sales;                     /* 已开票：收入额不含增值税 */
+  else if(o.isSeven && thresholdReached) income = sales;
+  else income = gross;                               /* 未达起征点免征/其他劳务：按含税全额估算 */
+  var expense = income <= 4000 ? Math.min(800, income) : r2(income*0.2);
+  var taxable = income <= 4000 ? r2(income-800) : r2(income*0.8);
+  if(taxable < 0) taxable = 0;
+  var tierRate = 0.2, quick = 0;
+  if(taxable > 50000){ tierRate = 0.4; quick = 7000; }
+  else if(taxable > 20000){ tierRate = 0.3; quick = 2000; }
+  var incomeTax = taxable <= 0 ? 0 : r2(taxable*tierRate - quick);
+  if(incomeTax < 0) incomeTax = 0;
+
+  var totalWithheld = addMoney(vat, surchargeNet, incomeTax);
+  var net = fromCents(toCents(gross)-toCents(totalWithheld));
+
+  return {
+    gross:gross, prev:prev, sales:sales, prevSales:prevSales, combinedSales:combinedSales,
+    thresholdReached:thresholdReached, vatWithheld:vatWithheld,
+    vat:vat, vatTotal:vatTotal, vatPrev:vatPrev,
+    city:city, edu:edu, local:local, surchargeNet:surchargeNet,
+    income:income, expense:expense, taxable:taxable, tierRate:tierRate, quick:quick,
+    incomeTax:incomeTax, totalWithheld:totalWithheld, net:net
+  };
+}
+
+/* 反算：已知目标到手，求应发含税金额（处理起征点处实得跳降的分段） */
+function calcReverse(targetNet, o){
+  var targetC = toCents(targetNet);
+  function netCents(grossCents){
+    var r = calcForward({grossIncl:grossCents/100, isSeven:o.isSeven, invoiced:o.invoiced,
+      cityRate:o.cityRate, monthOver:o.monthOver, vatRate:o.vatRate, prevIncl:o.prevIncl});
+    return toCents(r.net);
+  }
+  function resultAt(grossCents){
+    return calcForward({grossIncl:grossCents/100, isSeven:o.isSeven, invoiced:o.invoiced,
+      cityRate:o.cityRate, monthOver:o.monthOver, vatRate:o.vatRate, prevIncl:o.prevIncl});
+  }
+  /* 起征点对应的最小应发含税金额（分） */
+  var thresholdGrossC = null;
+  if(o.isSeven && !o.invoiced){
+    var prevSales = r2((o.prevIncl||0)/(1+o.vatRate));
+    if(prevSales < 1000){
+      var approx = Math.round((1000-prevSales)*(1+o.vatRate)*100);
+      var g = Math.max(0, approx-200);
+      while(g < approx+100000){
+        var s = addMoney(r2(g/100/(1+o.vatRate)), prevSales);
+        if(s >= 1000){ thresholdGrossC = g; break; }
+        g++;
+      }
+    }
+  }
+  function findInSegment(loC, hiC){
+    /* hiC 为 null 表示向上扩展 */
+    var hi = hiC;
+    if(hi === null){
+      hi = Math.max(loC, targetC, 100);
+      var guard = 0;
+      while(netCents(hi) < targetC && guard < 200){
+        hi = Math.floor(hi*1.5) + 10000; guard++;
+      }
+    }
+    if(hi < loC) return null;
+    if(netCents(loC) > targetC){
+      /* 段内最小实得已高于目标（如达起征点段起点）：仅当段首附近恰好相等才算解 */
+      for(var g1 = loC; g1 <= Math.min(hi, loC+600); g1++){
+        if(netCents(g1) === targetC) return {grossC:g1, exact:true};
+      }
+      return null;
+    }
+    if(netCents(hi) < targetC){
+      /* 段内最大值仍达不到目标（未达起征点段）：检查段尾附近是否有恰好相等 */
+      for(var g2 = hi; g2 >= Math.max(loC, hi-500); g2--){
+        if(netCents(g2) === targetC) return {grossC:g2, exact:true};
+      }
+      return null;
+    }
+    var lo = loC, hiB = hi;
+    while(lo < hiB){
+      var mid = Math.floor((lo+hiB)/2);
+      if(netCents(mid) >= targetC) hiB = mid; else lo = mid+1;
+    }
+    /* 在交叉点附近扫描，处理分位取整造成的微小非单调 */
+    var start = Math.max(loC, lo-600), end = Math.min(hi, lo+600);
+    var firstExact = null, firstAtLeast = null;
+    for(var g3 = start; g3 <= end; g3++){
+      var n = netCents(g3);
+      if(n === targetC && firstExact === null) firstExact = g3;
+      if(n >= targetC && firstAtLeast === null) firstAtLeast = g3;
+      if(firstExact !== null) break;
+    }
+    if(firstExact !== null) return {grossC:firstExact, exact:true};
+    if(firstAtLeast !== null) return {grossC:firstAtLeast, exact:false};
+    return {grossC:lo, exact: netCents(lo)===targetC};
+  }
+  var segments = [];
+  if(thresholdGrossC !== null && thresholdGrossC > 0){
+    segments.push(findInSegment(0, thresholdGrossC-1));       /* 未达起征点段 */
+    segments.push(findInSegment(thresholdGrossC, null));      /* 达起征点段 */
+  }else{
+    segments.push(findInSegment(0, null));
+  }
+  var sols = segments.filter(function(s){ return s !== null; });
+  if(sols.length === 0) return null;
+  sols.sort(function(a,b){ return a.grossC-b.grossC; });
+  var primary = sols[0];
+  var alt = sols.length > 1 && Math.abs(sols[1].grossC-primary.grossC) > 100 ? sols[1] : null;
+  return {
+    gross: primary.grossC/100, exact: primary.exact,
+    result: resultAt(primary.grossC),
+    altGross: alt ? alt.grossC/100 : null,
+    altResult: alt ? resultAt(alt.grossC) : null,
+    target: targetNet
+  };
+}
+/*CALC-END*/
+
+function fmt(x){
+  return x.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function pct(x){ var v = Math.round(x*1000)/10; return (v % 1 === 0 ? v.toFixed(0) : v.toFixed(1)) + "%"; }
+
+/* 自测：验收算例 */
+(function selfTest(){
+  var base = {isSeven:true, invoiced:false, cityRate:0.07, monthOver:false, vatRate:0.01, prevIncl:0};
+  function f(gross, extra){
+    var o = {grossIncl:gross}; for(var k in base) o[k]=base[k];
+    if(extra) for(var k2 in extra) o[k2]=extra[k2];
+    return calcForward(o);
+  }
+  var t1 = f(3000);
+  console.assert(t1.sales===2970.30 && t1.vat===29.70 && t1.city.net===1.04 &&
+    t1.edu.net===0 && t1.local.net===0 && t1.incomeTax===434.06 &&
+    t1.totalWithheld===464.80 && t1.net===2535.20, "算例1 含税3000", t1);
+  var t2 = f(900);
+  console.assert(t2.vat===0 && t2.incomeTax===20.00 && t2.net===880.00, "算例2 含税900", t2);
+  var t3 = f(1010);
+  console.assert(t3.sales===1000.00 && t3.vat===10.00 && t3.city.net===0.35 &&
+    t3.incomeTax===40.00 && t3.net===959.65, "算例3 含税1010", t3);
+  var t4 = f(3000,{invoiced:true});
+  console.assert(t4.vat===0 && t4.surchargeNet===0 && t4.incomeTax===434.06 && t4.net===2565.94,
+    "算例4 已代开票3000", t4);
+  var t5 = f(20200);
+  console.assert(t5.sales===20000 && t5.vat===200 && t5.city.net===7.00 &&
+    t5.edu.net===0 && t5.local.net===0, "算例5 设计费20200", t5);
+  var rv = calcReverse(5000, base);
+  console.assert(rv && rv.result.net===5000, "反算到手5000回验", rv);
+  var rv2 = calcReverse(965, base);
+  console.assert(rv2 && rv2.result.net===965, "反算到手965（起征点附近）回验", rv2);
+})();
+
+/* ---------- 界面状态 ---------- */
+var state = {
+  direction:"forward", basis:"incl",
+  invoiced:false, monthOver:false
+};
+var $ = function(id){ return document.getElementById(id); };
+
+function setSeg(onId, offId){
+  $(onId).setAttribute("aria-pressed","true");
+  $(offId).setAttribute("aria-pressed","false");
+}
+function readOpts(){
+  var service = $("service").value;
+  return {
+    isSeven: service !== "other",
+    service: service,
+    invoiced: state.invoiced,
+    cityRate: parseFloat($("city").value),
+    monthOver: state.monthOver,
+    vatRate: parseFloat($("vat-rate").value),
+    prevIncl: Math.max(0, parseFloat($("prev").value) || 0)
+  };
+}
+function deadlineText(){
+  var now = new Date();
+  var d = new Date(now.getFullYear(), now.getMonth()+1, 15);
+  return d.getFullYear() + "年" + (d.getMonth()+1) + "月15日";
+}
+
+var lastCopyText = "";
+
+function render(){
+  var o = readOpts();
+  var amount = parseFloat($("amount").value);
+  var banner = $("banner"), body = $("detail-body");
+  if(!isFinite(amount) || amount <= 0){
+    banner.className = "banner neutral";
+    banner.innerHTML = "<strong>请输入金额</strong>填写应发金额或目标到手金额后，这里会即时显示代扣明细。";
+    $("big-num").innerHTML = "¥—";
+    $("result-sub").textContent = "";
+    body.innerHTML = "";
+    $("result-note").textContent = "";
+    lastCopyText = "";
+    return;
+  }
+
+  var r, grossIncl, reverseInfo = null;
+  if(state.direction === "reverse"){
+    reverseInfo = calcReverse(amount, o);
+    if(!reverseInfo){
+      banner.className = "banner warn";
+      banner.innerHTML = "<strong>未能反算出应发金额</strong>请检查目标到手金额是否合理。";
+      return;
+    }
+    r = reverseInfo.result;
+    grossIncl = reverseInfo.gross;
+  }else{
+    grossIncl = state.basis === "incl" ? r2(amount) : r2(amount*(1+o.vatRate));
+    r = calcForward({grossIncl:grossIncl, isSeven:o.isSeven, invoiced:o.invoiced,
+      cityRate:o.cityRate, monthOver:o.monthOver, vatRate:o.vatRate, prevIncl:o.prevIncl});
+  }
+
+  /* 判定横幅 */
+  var bClass, bTitle, bText;
+  if(!o.isSeven){
+    bClass = "neutral";
+    bTitle = "不在七类之内：单位不代扣增值税";
+    bText = "该劳务不适用28号公告的单位代扣增值税，由自然人自行申报或代开发票；单位仍须预扣个人所得税。个税按含税全额估算，口径请与主管税务机关确认。";
+  }else if(o.invoiced){
+    bClass = "info";
+    bTitle = "已代开发票缴税：单位不再代扣增值税及附加";
+    bText = "增值税及附加已在开票时缴纳，勿重复扣缴；单位只预扣个人所得税。仍须在次月15日内办理扣缴申报（按本月支付估算，截止" + deadlineText() + "，遇节假日顺延以税务机关公告为准）。";
+  }else if(r.vatWithheld){
+    bClass = "ok";
+    bTitle = "达到起征点：付款时代扣增值税、附加与个税";
+    bText = "当日累计不含税销售额 ¥" + fmt(r.combinedSales) + "，已达1,000元起征点，按全部金额计税。次月1—15日申报解缴（按本月支付估算，截止" + deadlineText() + "）。";
+  }else{
+    bClass = "warn";
+    bTitle = "未达起征点：不代扣增值税，但仍须申报";
+    bText = "当日累计不含税销售额 ¥" + fmt(r.combinedSales) + "，未达1,000元起征点，增值税及附加免征；不扣税不等于不申报，仍须在次月15日内办理扣缴申报（按本月支付估算，截止" + deadlineText() + "）。个人所得税照常预扣。";
+  }
+  banner.className = "banner " + bClass;
+  banner.innerHTML = "<strong>" + bTitle + "</strong>" + bText;
+
+  /* 大字结果 */
+  if(state.direction === "reverse"){
+    $("big-cap").textContent = "应发含税金额（反算）";
+    $("big-num").innerHTML = "¥" + fmt(grossIncl) + "<small> 元</small>";
+    var diff = fromCents(toCents(r.net)-toCents(amount));
+    $("result-sub").textContent = "正算回验实得 ¥" + fmt(r.net) + " 元" +
+      (diff === 0 ? "，与目标到手一致。" : "，比目标到手" + (diff>0?"多":"少") + " ¥" + fmt(Math.abs(diff)) + " 元（分位取整所致）。") +
+      "合计代扣 ¥" + fmt(r.totalWithheld) + " 元。";
+  }else{
+    $("big-cap").textContent = o.invoiced ? "单位本次实付（自然人到手）" : "自然人实得（到手金额）";
+    $("big-num").innerHTML = "¥" + fmt(r.net) + "<small> 元</small>";
+    $("result-sub").textContent = "应发含税 ¥" + fmt(r.gross) + " 元，合计代扣 ¥" + fmt(r.totalWithheld) + " 元。";
+  }
+
+  /* 明细表 */
+  var rows = [];
+  function row(name, proc, amt, cls){
+    rows.push('<tr' + (cls?' class="'+cls+'"':'') + '><td>' + name + '</td><td class="proc">' + proc +
+      '</td><td class="amt">' + (amt===null?"—":fmt(amt)) + '</td></tr>');
+  }
+  row("应发含税金额", state.direction==="reverse" ? "反算得出" : (state.basis==="incl" ? "输入金额" : fmt(amount) + " × (1+" + pct(o.vatRate) + ")"), r.gross);
+  row("不含税销售额", fmt(r.gross) + " ÷ (1+" + pct(o.vatRate) + ")" +
+      (r.prev>0 ? "；今日已付不含税 ¥" + fmt(r.prevSales) + "，当日累计 ¥" + fmt(r.combinedSales) : ""), r.sales);
+
+  if(!o.isSeven){
+    row("增值税（单位代扣）", "不在七类之内，由自然人自行申报或代开", 0);
+  }else if(o.invoiced){
+    row("增值税（单位代扣）", "已在代开发票时缴纳，不重复扣", 0);
+  }else if(!r.thresholdReached){
+    row("增值税（单位代扣）", "未达1,000元起征点，免征（仍须申报）", 0);
+  }else if(r.prev>0){
+    row("增值税（本次代扣）", "当日累计增值税 " + fmt(r.vatTotal) + " − 今日已扣 " + fmt(r.vatPrev) + "，本次补扣差额", r.vat);
+  }else{
+    row("增值税（单位代扣）", fmt(r.sales) + " × " + pct(o.vatRate) + "（3%减按1%）", r.vat);
+  }
+
+  if(r.vat > 0){
+    row("城市维护建设税", fmt(r.vat) + " × " + pct(o.cityRate) + " = " + fmt(r.city.gross) +
+        "，减半减免 " + fmt(r.city.relief), r.city.net, "sub");
+    if(o.monthOver){
+      row("教育费附加", fmt(r.vat) + " × 3% = " + fmt(r.edu.gross) + "，减半减免 " + fmt(r.edu.relief), r.edu.net, "sub");
+      row("地方教育附加", fmt(r.vat) + " × 2% = " + fmt(r.local.gross) + "，减半减免 " + fmt(r.local.relief), r.local.net, "sub");
+    }else{
+      row("教育费附加", "应征 " + fmt(r.edu.gross) + "，月销售额≤10万元免征", 0, "sub");
+      row("地方教育附加", "应征 " + fmt(r.local.gross) + "，月销售额≤10万元免征", 0, "sub");
+    }
+    row("附加税费合计", "", r.surchargeNet);
+  }else{
+    row("附加税费（城建税+教育费附加+地方教育附加）",
+        o.invoiced ? "已随发票缴纳" : (!o.isSeven ? "随增值税由自然人自行处理" : "增值税免征，附加为0"), 0);
+  }
+
+  var incomeProc = o.invoiced ? "不含增值税金额"
+    : (o.isSeven && r.thresholdReached) ? "不含增值税金额"
+    : "含税全额（未剔除增值税）";
+  row("个税收入额", incomeProc, r.income);
+  row("减除费用", r.income <= 4000 ? "收入额≤4,000元，减除800元" : "收入额×20%", r.expense, "sub");
+  row("应纳税所得额", fmt(r.income) + " − " + fmt(r.expense), r.taxable, "sub");
+  row("个人所得税预扣",
+      r.taxable<=0 ? "应纳税所得额≤0，不预扣"
+        : fmt(r.taxable) + " × " + pct(r.tierRate) + (r.quick>0 ? " − " + fmt(r.quick) : ""),
+      r.incomeTax);
+  row("合计代扣", "增值税 + 附加税费 + 个税预扣", r.totalWithheld, "total");
+  row(state.direction==="reverse" ? "实得（回验）" : (o.invoiced ? "单位实付" : "自然人实得"),
+      fmt(r.gross) + " − " + fmt(r.totalWithheld), r.net, "total");
+  body.innerHTML = rows.join("");
+
+  /* 备注 */
+  var notes = [];
+  if(r.prev > 0 && o.isSeven && !o.invoiced){
+    notes.push("同日合并：今日已向同一人支付含税 ¥" + fmt(r.prev) + " 元（不含税 ¥" + fmt(r.prevSales) +
+      " 元），与本次合并判断起征点" + (r.vatWithheld && r.vatPrev===0 && r.prevSales<1000
+        ? "；此前未达起征点未扣税，本次一并补扣当日全部增值税及附加" : "") + "。个税按本次支付测算，同事项连续取得收入的累计口径请与主管税务机关确认。");
+  }
+  if(reverseInfo && reverseInfo.altGross !== null){
+    notes.push("起征点附近实得会出现跳降：另有一个达到起征点的方案，应发含税 ¥" + fmt(reverseInfo.altGross) +
+      " 元、实得 ¥" + fmt(reverseInfo.altResult.net) + " 元。已为您取应发金额较低的方案；如同一天还有其他付款给同一人，合并后可能达到起征点，请填入“今日已支付金额”重新反算。");
+  }
+  notes.push("个人所得税为预扣预缴，次年3月1日至6月30日汇算清缴多退少补；预扣环节未减除的附加税费，可在汇算时申报扣除。");
+  $("result-note").textContent = notes.join(" ");
+
+  /* 复制文本 */
+  var svcText = $("service").options[$("service").selectedIndex].text;
+  lastCopyText =
+    "劳务费代扣测算（" + svcText + "）\n" +
+    "应发含税：" + fmt(r.gross) + " 元；不含税销售额：" + fmt(r.sales) + " 元\n" +
+    "增值税代扣：" + fmt(r.vat) + " 元；附加税费：" + fmt(r.surchargeNet) +
+    " 元（城建税 " + fmt(r.city.net) + "、教育费附加 " + fmt(r.edu.net) + "、地方教育附加 " + fmt(r.local.net) + "）\n" +
+    "个人所得税预扣：" + fmt(r.incomeTax) + " 元；合计代扣：" + fmt(r.totalWithheld) + " 元\n" +
+    "自然人实得：" + fmt(r.net) + " 元\n" +
+    bTitle + "。次月15日内申报解缴。测算工具结果，以电子税务局系统计算为准。";
+}
+
+/* ---------- 交互绑定 ---------- */
+function setDirection(dir){
+  state.direction = dir;
+  setSeg(dir==="forward" ? "dir-forward" : "dir-reverse",
+         dir==="forward" ? "dir-reverse" : "dir-forward");
+  if(dir === "reverse"){
+    $("amount-label").textContent = "目标到手金额（税后实得）";
+    $("amount-hint").textContent = "约定专家税后到手的金额，计算器反算单位应发的含税金额。";
+    $("basis-field").style.display = "none";
+  }else{
+    $("amount-label").textContent = "应发金额";
+    $("amount-hint").textContent = "合同或发放单上约定的金额。含税约1,010元起达到起征点。";
+    $("basis-field").style.display = "";
+  }
+  render();
+}
+$("dir-forward").addEventListener("click", function(){ setDirection("forward"); });
+$("dir-reverse").addEventListener("click", function(){ setDirection("reverse"); });
+$("basis-incl").addEventListener("click", function(){
+  state.basis="incl"; setSeg("basis-incl","basis-excl"); render();
+});
+$("basis-excl").addEventListener("click", function(){
+  state.basis="excl"; setSeg("basis-excl","basis-incl"); render();
+});
+$("inv-no").addEventListener("click", function(){
+  state.invoiced=false; setSeg("inv-no","inv-yes"); render();
+});
+$("inv-yes").addEventListener("click", function(){
+  state.invoiced=true; setSeg("inv-yes","inv-no"); render();
+});
+$("month-no").addEventListener("click", function(){
+  state.monthOver=false; setSeg("month-no","month-yes"); render();
+});
+$("month-yes").addEventListener("click", function(){
+  state.monthOver=true; setSeg("month-yes","month-no"); render();
+});
+["amount","prev"].forEach(function(id){ $(id).addEventListener("input", render); });
+["service","city","vat-rate"].forEach(function(id){ $(id).addEventListener("change", render); });
+$("calc-form").addEventListener("submit", function(e){ e.preventDefault(); });
+
+$("copy-btn").addEventListener("click", function(){
+  var msg = $("copy-msg");
+  if(!lastCopyText){ msg.textContent = "请先输入金额。"; return; }
+  function done(){ msg.textContent = "已复制，可粘贴到发放单或聊天中。"; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(lastCopyText).then(done, function(){ fallback(); });
+  }else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = lastCopyText; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ msg.textContent = "复制失败，请手动选取结果。"; }
+    document.body.removeChild(ta);
+  }
+});
+
+/* ---------- 场景与算例 ---------- */
+function loadScenario(cfg){
+  state.invoiced = !!cfg.invoiced;
+  setSeg(state.invoiced ? "inv-yes" : "inv-no", state.invoiced ? "inv-no" : "inv-yes");
+  state.monthOver = !!cfg.monthOver;
+  setSeg(state.monthOver ? "month-yes" : "month-no", state.monthOver ? "month-no" : "month-yes");
+  state.basis = "incl"; setSeg("basis-incl","basis-excl");
+  $("service").value = cfg.service;
+  $("city").value = String(cfg.cityRate || 0.07);
+  $("vat-rate").value = "0.01";
+  $("prev").value = "";
+  $("amount").value = cfg.amount;
+  setDirection(cfg.direction || "forward");
+  document.getElementById("calculator").scrollIntoView({behavior:"smooth", block:"start"});
+}
+var scenarios = {
+  lecture:     {amount:3000,  service:"education"},
+  review:      {amount:5000,  service:"consulting"},
+  design:      {amount:20200, service:"design"},
+  reverse5000: {amount:5000,  service:"consulting", direction:"reverse"}
+};
+document.querySelectorAll("[data-scenario]").forEach(function(btn){
+  btn.addEventListener("click", function(){ loadScenario(scenarios[btn.getAttribute("data-scenario")]); });
+});
+
+var examples = [
+  {label:"含税3,000元咨询费（市区，月销≤10万元）", cfg:{amount:3000, service:"consulting"}},
+  {label:"含税900元，未达起征点（仍须申报）", cfg:{amount:900, service:"education"}},
+  {label:"含税1,010元，刚达起征点", cfg:{amount:1010, service:"education"}},
+  {label:"含税3,000元，已代开发票缴税", cfg:{amount:3000, service:"consulting", invoiced:true}},
+  {label:"含税20,200元设计费（税务机关公开算例）", cfg:{amount:20200, service:"design"}}
+];
+(function renderExamples(){
+  var html = "";
+  examples.forEach(function(ex, i){
+    var r = calcForward({grossIncl:ex.cfg.amount, isSeven:true, invoiced:!!ex.cfg.invoiced,
+      cityRate:0.07, monthOver:false, vatRate:0.01, prevIncl:0});
+    html += "<tr><td><button type=\"button\" data-example=\"" + i + "\">" + ex.label + "</button></td>" +
+      "<td class=\"num hide-s\">" + fmt(r.vat) + "</td>" +
+      "<td class=\"num hide-s\">" + fmt(r.surchargeNet) + "</td>" +
+      "<td class=\"num hide-s\">" + fmt(r.incomeTax) + "</td>" +
+      "<td class=\"num\"><strong>" + fmt(r.net) + "</strong></td></tr>";
+  });
+  $("examples-body").innerHTML = html;
+  document.querySelectorAll("[data-example]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      loadScenario(examples[Number(btn.getAttribute("data-example"))].cfg);
+    });
+  });
+})();
+
+render();
+</script>
+</body>
+</html>
